@@ -73,6 +73,7 @@ In the sidebar:
 | `r` | resume an earlier session |
 | `s` | open a shell |
 | `e` / `x` | rename / close |
+| `w` | open the next session waiting for you, or else unread |
 | `u` | mark the selected session unread |
 | `*` | star, which moves it to the top |
 | `m` | move to a section you name |

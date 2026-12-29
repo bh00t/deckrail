@@ -338,6 +338,32 @@ class Rows(unittest.TestCase):
             self.deck.refresh()
         return [(r["section"], r["name"]) for r in self.deck.rows]
 
+    def press_w(self, cursor):
+        self.deck.cursor = cursor
+        with mock.patch.object(self.deck, "activate") as activate:
+            self.deck.key("w")
+        return [call.args[0]["key"] for call in activate.call_args_list]
+
+    def test_w_cycles_waiting_sessions_before_unread(self):
+        self.refresh([window("@1", 1), window("@2", 2), window("@3", 3)], [])
+        status = next(iter(claude.NEEDS_YOU))
+        self.deck.rows[0]["status"] = status
+        self.deck.rows[2]["status"] = status
+        self.deck.unread = {"@2"}
+        self.assertEqual(self.press_w("@1"), ["@3"])
+        self.assertEqual(self.press_w("@3"), ["@1"])
+
+    def test_w_falls_back_to_unread(self):
+        self.refresh([window("@1", 1), window("@2", 2)], [])
+        self.deck.unread = {"@2"}
+        self.assertEqual(self.press_w("@1"), ["@2"])
+
+    def test_w_says_when_nothing_is_waiting(self):
+        self.refresh([window("@1", 1)], [])
+        self.deck.unread = set()
+        self.assertEqual(self.press_w("@1"), [])
+        self.assertEqual(self.deck.msg, "Nothing is waiting")
+
     def test_search_filters_names_and_enter_opens_match(self):
         self.refresh([window("@1", 1, label="API"), window("@2", 2, label="Web UI")], [])
         self.deck.key("/")

@@ -27,7 +27,7 @@ HELP = [
         "⌥1-9 switch session", "⌥n   new session", "⌥s   toggle focus",
     ]),
     ("Sidebar", [
-        "↑/k ↓/j  select", "Enter    open/toggle", "Space toggle section",
+        "↑/k ↓/j select  w next", "Enter    open/toggle", "Space toggle section",
         "1-9 switch session", "n new  d same  f pick", "r resume   s shell",
         "e rename   x close", "* star  u mark unread", "m move to section",
         "J/K move down/up", "Esc/Tab/→ to session", ", settings   / search",
@@ -457,6 +457,19 @@ class Deck:
         finally:
             self.scr.timeout(250)
 
+    def next_waiting(self):
+        """Open the next session that is waiting, or else the next unread one."""
+        # Start after the selected row and wrap around, so repeated presses move on.
+        i = next((n for n, r in enumerate(self.nav) if r["key"] == self.cursor), -1)
+        order = self.nav[i + 1:] + self.nav[:i + 1]
+        rows = [r for r in order if "header" not in r]
+        found = (next((r for r in rows if r["status"] in NEEDS_YOU), None)
+                    or next((r for r in rows if r["key"] in self.unread), None))
+        if found:
+            self.activate(found)
+        else:
+            self.say("Nothing is waiting")
+    
     def current(self):
         return next((r for r in self.nav if r["key"] == self.cursor), None)
 
@@ -524,6 +537,8 @@ class Deck:
             self.shift(r, 1 if c == "J" else -1)
         elif c == ",":
             self.editing = 0
+        elif c == "w":
+            self.next_waiting()
         elif c == "u" and r and "header" not in r:
             self.unread.add(r["key"])
             self.manual_unread.add(r["key"])
