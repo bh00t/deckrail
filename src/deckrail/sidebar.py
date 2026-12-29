@@ -464,12 +464,12 @@ class Deck:
         order = self.nav[i + 1:] + self.nav[:i + 1]
         rows = [r for r in order if "header" not in r]
         found = (next((r for r in rows if r["status"] in NEEDS_YOU), None)
-                    or next((r for r in rows if r["key"] in self.unread), None))
+                 or next((r for r in rows if r["key"] in self.unread), None))
         if found:
             self.activate(found)
         else:
             self.say("Nothing is waiting")
-    
+
     def current(self):
         return next((r for r in self.nav if r["key"] == self.cursor), None)
 
